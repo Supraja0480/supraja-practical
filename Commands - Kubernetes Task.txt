@@ -1,0 +1,98 @@
+sudo -i
+
+mkdir supraja-practical 
+cd supraja- practical 
+
+kubectl get nodes
+
+vi index.html
+--> 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supraja Kubernetes-test</title>
+</head>
+<body>
+    <h1>Hello from Supraja!</h1>
+    <h2>Itsss Working Goisss!!!</h2>
+</body>
+</html>
+
+kubectl create namespace supraja-test
+
+kubectl create configmap supraja-html --from-file=index.html=app.html -n supraja-assessment 
+
+vi nginx-configmap.yaml
+
+kubectl apply -f nginx-configmap.yaml
+
+kubectl get configmaps 
+
+kubectl get pods
+ 
+kubectl get deployments  
+
+kubectl get services  
+
+kubectl describe pod -l app=supraja-nginx -n supraja-assessment 
+
+kubectl get pods -o wide -n supraja-assessment
+
+kubectl port-forward service/supraja-nginx-service 8080:80 -n supraja-assessment
+
+curl http://localhost:8080
+
+Manifest for deployment 
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supraja-nginx
+  namespace: supraja-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: supraja-nginx
+  template:
+    metadata:
+      labels:
+        app: supraja-nginx
+    spec:
+      containers:
+      - name: supraja-nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: supraja-html-volume
+          mountPath: /usr/share/nginx/html/index.html
+          subPath: index.html
+      volumes:
+      - name: supraja-html-volume
+        configMap:
+          name: supraja-html
+
+Manifest for service 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: supraja-nginx-service
+  namespace: supraja-test
+spec:
+  selector:
+    app: supraja-nginx
+  ports:
+  - port: 80
+    targetPort: 80
+  type: ClusterIP
+
+
+
